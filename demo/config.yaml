@@ -74,7 +74,7 @@ plugin_attr:
     metric_prefix: apisix_
     enable_export_server: true
     export_addr:
-      ip: 127.0.0.1
+      ip: 0.0.0.0
       port: 9091
     refresh_interval: 15
     export_uri: /apisix/prometheus/metrics

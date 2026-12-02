@@ -27,17 +27,60 @@ services:
     ports:
       - "9080:9080"
       - "127.0.0.1:9180:9180"
+      - "9091:9091"
     networks:
       - apisix-net
 
   backend:
     image: kennethreitz/httpbin
     container_name: apisix-demo-backend
+    # ports:
+    #   - "8080:80"
+    networks:
+      - apisix-net
+
+  backend-v2:
+    image: hashicorp/http-echo:1.0.0
+    container_name: apisix-demo-backend-v2
+    command: ["-text=Response from BACKEND V2 (Canary)"]
+    # ports:
+    #   - "8081:5678"
+    networks:
+      - apisix-net
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: apisix-demo-prometheus
+    depends_on:
+      apisix:
+        condition: service_started
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yaml:ro
     ports:
-      - "8080:80"
+      - "9090:9090"
+    networks:
+      - apisix-net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: apisix-demo-grafana
+    depends_on:
+      prometheus:
+        condition: service_started
+    environment:
+      GF_SECURITY_ADMIN_USER: "admin"
+      GF_SECURITY_ADMIN_PASSWORD: "admin"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
     networks:
       - apisix-net
 
 networks:
   apisix-net:
     driver: bridge
+
+volumes:
+  grafana-data:
