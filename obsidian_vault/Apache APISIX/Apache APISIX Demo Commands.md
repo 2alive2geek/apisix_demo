@@ -1,9 +1,4 @@
 # Apache APISIX Demo & Presentation Runbook (PowerShell)
-
-Run all commands from the `demo/` directory in PowerShell unless noted otherwise.
-
----
-
 ## Pre-Presentation Build Steps
 ### Build / Start Clean Before Going Live
 ```powershell
@@ -43,6 +38,14 @@ curl.exe -X PUT "http://127.0.0.1:9180/apisix/admin/consumers" -H "X-API-KEY: ed
 ### Create protected Route `2` (`/secure/*` rewritten to `/$1` on `backend:80`)
 ```powershell
 curl.exe -X PUT "http://127.0.0.1:9180/apisix/admin/routes/2" -H "X-API-KEY: edd1c9f034335f136f87ad84b625c8f1" -H "Content-Type: application/json" -d '{"uri": "/secure/*", "plugins": {"key-auth": {}, "proxy-rewrite": {"regex_uri": ["^/secure/(.*)", "/$1"]}}, "upstream": {"type": "roundrobin", "nodes": {"backend:80": 1}}}'
+```
+- Add `"header": "apikey"` in the plugin's configuration if doing it from the GUI (in case it cannot be saved).
+- Add Consumer Restriction plugin if needed to block certain consumers:
+```powershell
+"consumer-restriction": {
+        "type": "consumer_name",
+        "whitelist": ["alice"]
+      }
 ```
 
 ### Test unauthenticated (`401`) vs. authenticated (`200`)
